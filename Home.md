@@ -41,42 +41,40 @@ You may have heard the quote: “Do one thing and do it well.''
 This refers to the single responsibility principle.
  
 Let’s do an example of how to write a piece of code that violates this principle
+```
+ class Member
 
-> class Member
+    {
 
->    {
+        public function save() {}
 
->        public function save() {}
+        public function get() {}
 
->        public function get() {}
+        public makeBooking() { }
 
->        public makeBooking() { }
-
->    }
-
+    }
+```
 The above example violates the single responsibility principle because method makeBooking is not the responsibility of the Member class, It should be responsible for the booking class. It should be a separate class to make a booking because in future if the change happens in the booking class you need to change the Member class, so there is no reason to change the Member class if booking method is changed. The correct example is
 
+```
+ class Member
 
-> class Member
+    {
 
->    {
+        public function save() {}
 
->        public function save() {}
-
->        public function get() {}  
+        public function get() {}  
   
->    }
+    }
 
-***
+ class Booking
 
-> class Booking
+    {
 
->    {
+        public makeBooking() { }
 
->        public makeBooking() { }
-
->    }
-
+    }
+```
 ## O - open for extensions close for modification ##
 This principle is designed so software entities (classes, modules, functions, etc.) should be open for extension, but closed for modification.
 
@@ -85,70 +83,65 @@ It reduces the chances of editing the same piece of code again and again. It is 
 For example, an authentication module which requires users with just username and password on your website to login. You code a login module and perform login for that user.
  
 However, you may now want the users to be able to login using Google, Facebook or other platforms, where they have already logged in and they bring with them a custom access token with which they can login. Now you have to put checks on what kind of user is that and based on that, you proceed to write the login logic.
+```
+ Class LoginModule {
 
-> Class LoginModule {
+     Public login ($user) {
 
->     Public login ($user) {
+         if ($user instanceof normalUser) {
 
->         if ($user instanceof normalUser) {
+             $this->authenicateNormalUser($user);
 
->             $this->authenicateNormalUser($user);
+         } else if ($user instanceof thirdPartyUser) {
 
->         } else if ($user instanceof thirdPartyUser) {
+             $this->authenicateNormalUser($user);
 
->             $this->authenicateNormalUser($user);
+     } 
 
->     } 
-
-> }
- 
+ }
+ ```
 But this clearly will make a code rot if tomorrow there is another set of users to be logged in, using another mechanism. Nobody would want to modify the code that is already written for a crucial functionality like login. So instead of doing this, we can write the code in such a manner so in future we don’t need to modify the existing code.
- 
-> interface loginInterface {
+``` 
+ interface loginInterface {
 
->     public function authenticat($user);
+     public function authenticat($user);
 
-> }
-
-
-***
-
-> class normalUser implement loginInterface {
-
->     public function authenticate($user) {
-
->         //logic for normal user
-
->     }
-
-> }
+ }
 
 
-***
 
-> class thirdPartyUser implement loginInterface {
+ class normalUser implement loginInterface {
 
->     public function authenticate($user) {
+     public function authenticate($user) {
 
->         //logic for third party user
+         //logic for normal user
 
->     }
+     }
 
-> }
+ }
 
 
-***
+ class thirdPartyUser implement loginInterface {
 
-> Class LoginModule extends  normalUser {
+     public function authenticate($user) {
 
->     Public login (loginInterface $user) {
+         //logic for third party user
 
->         $user->authenticate($user);
+     }
 
->     } 
+ }
 
-> }
 
+
+ Class LoginModule extends  normalUser {
+
+     Public login (loginInterface $user) {
+
+         $user->authenticate($user);
+     } 
+
+ }
+```
 ## L - Liskov Substitution Principle ##
 his leads us to the definition given by Robert C. Martin:
 Subtypes must be substitutable for their base types.
@@ -157,53 +150,48 @@ Child class must provide the functionality without any kind of error or exceptio
 As simple as that, a subclass should override the parent class' methods in a way that does not break functionality from a client's point of view. Here is a simple example to demonstrate the concept.
  
 Violating the Liskov substitution principle
->
+```
+ Class parent {
 
-> Class parent {
+     public function fire() {
 
->     public function fire() {
+         // I can fire.
 
->         // I can fire.
+     }
 
->     }
+ }
 
-> }
- 
-***
->
 
-> Class child1 extends parent {
+ Class child1 extends parent {
 
->    public function fire() {
+    public function fire() {
 
->         // I can fire.
+         // I can fire.
 
->     }
+     }
 
-> }
- 
-***
+ }
 
->
 
-> Class child2 extends parent {
 
->    public function fire() {
+ Class child2 extends parent {
 
->         // Exception 
+    public function fire() {
 
->            Or
+         // Exception 
 
->         //  I don’t know how to fire.
+            Or
 
->            Or
+         //  I don’t know how to fire.
 
->         // I know how to make tea
+            Or
 
->     }
+         // I know how to make tea
 
-> }
- 
+     }
+
+ }
+ ```
 The example above the child1 can provide the functionality to fire so he is the substitute of his parent class, but child2 throwing an exception or not providing meaningful functionality. So it is violating the Liskov substitute principle
 
 
@@ -215,111 +203,103 @@ Don’t make FAT Interfaces. i.e. Classes don’t have to override extra agreeme
 ISP is intended to keep a system decoupled and thus easier to refactor, change and redeploy. A system may become so coupled at multiple levels that it is no longer possible to make a change in one place without necessitating many additional changes. Using an interface or an abstract class can prevent this side effect.
 
 Example
+```
+ interface Vehicle { 
 
-> interface Vehicle { 
+     public function startEngine();
 
->     public function startEngine();
+     public function powerBreak();
 
->     public function powerBreak();
+     public function normalBreak();
 
->     public function normalBreak();
+ }
 
-> }
 
-***
+ class Car implements Vehicle { 
 
-> class Car implements Vehicle { 
+     public function startEngine() {
 
->     public function startEngine() {
+         echo 'Car start';
 
->         echo 'Car start';
+     }
 
->     }
+     public function powerBreak() {
 
->     public function powerBreak() {
+         echo 'Stop start';
 
->         echo 'Stop start';
+     }
 
->     }
+     public function normalBreak() {
 
->     public function normalBreak() {
+         echo 'Do nothing';
 
->         echo 'Do nothing';
+     } 
 
->     } 
+ }
 
-> }
+ class electricBus implements Vehicle { 
 
-***
+     public function startEngine() {
+         echo 'Bus start';
+     }
 
-> class electricBus implements Vehicle { 
+     public function powerBreak() {
+         echo 'Do nothing';
+     }
+     public function normalBreak() {
+         echo 'Bus stop';
+     }
 
->     public function startEngine() {
->         echo 'Bus start';
->     }
-
->     public function powerBreak() {
->         echo 'Do nothing';
->     }
-
->     public function normalBreak() {
->         echo 'Bus stop';
->     }
-
-> }
-
+ }
+```
 
 
 normalBreak function in Car class doing nothing and similarly powerBreak function in the electricBus doing nothing, so how we can resolve this problem. We use an interface to avoid this kind of problem. 
 In such a situation interface should be segregated in the different interface like.
  
+```
+ interface engine {
 
-> interface engine {
->
->     public function startEngine();
->
-> }
+     public function startEngine();
 
-> interface normalBrk {
->
->     public function normalBreak();
->
-> }
+ }
 
-> interface powerBrk {
->
->     public function powerBreak();
->
-> }
+ interface normalBrk {
+
+     public function normalBreak();
+
+ }
+
+ interface powerBrk {
+
+     public function powerBreak();
+
+ }
 
 
-***
+ class Car implements engine, powerBrk  { 
+    public function startEngine() {
+         echo 'Car start';
+     }
 
-> class Car implements engine, powerBrk  { 
+     public function powerBreak() {
+         echo 'Stop start';
+     } 
+ }
 
->     public function startEngine() {
->         echo 'Car start';
->     }
 
->     public function powerBreak() {
->         echo 'Stop start';
->     } 
-> }
+ class ElectricBus implements engine, normalBrk { 
 
-***
+     public function startEngine() {
+         echo 'Bus start';
+    }
 
-> class ElectricBus implements engine, normalBrk { 
+     public function normalBreak() {
+         echo 'Bus stop';
+     }
 
->     public function startEngine() {
->         echo 'Bus start';
->     }
-
->     public function normalBreak() {
->         echo 'Bus stop';
->     }
-
-> }
-
+ }
+```
 ## D - Dependency Inversion Principle ##
 The dependency inversion principle refers to a specific form of decoupling software modules.
 high-level modules independent of the low-level module implementation details.
@@ -328,31 +308,29 @@ Abstractions should not depend on details. Details should depend on abstractions
 Violating the DIP
 
 Below is an example of the SendWelcomeMessage class that accepts an instance of the Mailer class in its constructor as an injected dependency. This is a violation of the Dependency Inversion Principle as the method is relying upon a concretion rather than an abstraction.
+```
+ class Mailer
+ {
 
-> class Mailer
-> {
+     // Methods for a Mailer class
 
->     // Methods for a Mailer class
+ }
 
-> }
+ class SendWelcomeMessage
+ {
 
-***
+     private $mailer;
+     public function __construct(Mailer $mailer)
+     {
+         $this->mailer = $mailer;
+     }
 
-> class SendWelcomeMessage
-> {
-
->     private $mailer;
->     public function __construct(Mailer $mailer)
->     {
->         $this->mailer = $mailer;
->     }
-
-> }
-
+ }
+```
 ## Abiding by the DIP
 
 To refactor this code in a way that abides by the Dependency Inversion Principle, you would have to extract the common methods that make a Mailer class. To keep things simple, we will extract a method called send, so that every instance of the MailerInterface contract can send something.
-
+```
 interface MailerInterface
 {
     public function send();
@@ -360,41 +338,40 @@ interface MailerInterface
 
 ***
 
-> class SmtpMailer implements MailerInterface
-> {
+ class SmtpMailer implements MailerInterface
+ {
 
->     public function send()
->     {
->         // Send an email via SMTP
->     }
+     public function send()
+     {
+         // Send an email via SMTP
+     }
 
-> }
-
-***
-
-> class SendSlackMailer implements MailerInterface
-> {
-
->     public function send()
->     {
->         // Send a message via Slack
->     }
-
-> }
+ }
 
 ***
 
-> class SendWelcomeMessage
-> {
->     private $mailer;
+ class SendSlackMailer implements MailerInterface
+ {
 
->     public function __construct(MailerInterface $mailer)
->     {
->         $this->mailer = $mailer;
->     }
+     public function send()
+     {
+         // Send a message via Slack
+     }
 
-> }
+ }
 
+***
+
+ class SendWelcomeMessage
+ {
+     private $mailer;
+
+     public function __construct(MailerInterface $mailer)
+     {
+         $this->mailer = $mailer;
+     }
+
+ }
+```
 As you can see from the above, we can now create any kind of MailerInterface and it will still work exactly as we would expect because it implements the send method like our contract requires.
-
 

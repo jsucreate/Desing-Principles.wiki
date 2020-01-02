@@ -104,7 +104,7 @@ But this clearly will make a code rot if tomorrow there is another set of users 
 ``` 
  interface loginInterface {
 
-     public function authenticat($user);
+     public function authenticate($user);
 
  }
 

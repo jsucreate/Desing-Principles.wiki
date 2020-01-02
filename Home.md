@@ -143,7 +143,7 @@ But this clearly will make a code rot if tomorrow there is another set of users 
  }
 ```
 ## L - Liskov Substitution Principle ##
-his leads us to the definition given by Robert C. Martin:
+This leads us to the definition given by Robert C. Martin:
 Subtypes must be substitutable for their base types.
 Child class must provide the functionality without any kind of error or exception and the functionality should be meaningful
  

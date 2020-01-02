@@ -94,7 +94,7 @@ However, you may now want the users to be able to login using Google, Facebook o
 
          } else if ($user instanceof thirdPartyUser) {
 
-             $this->authenicateNormalUser($user);
+             $this->authenicateThirdPartyUser($user);
 
      } 
 
